@@ -1,0 +1,38 @@
+# .github/workflows/radar.yml
+name: Radar de dades obertes
+
+on:
+  schedule:
+    - cron: "17 6 1 * *"     # dia 1 de cada mes a les 06:17 UTC
+  workflow_dispatch:          # afegeix un botó "Run workflow" per provar-ho a mà
+
+permissions:
+  contents: write             # per guardar radar_estat.json actualitzat
+  issues: write               # per obrir l'avís
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest    # una màquina Linux temporal de GitHub
+    steps:
+      - uses: actions/checkout@v4          # baixa el teu repo a la màquina
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+
+      - run: python radar/radar.py         # si troba novetats, escriu novetats.md
+
+      - name: Obre issue si hi ha novetats
+        if: hashFiles('novetats.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}    # clau automàtica, no cal crear-la
+        run: gh issue create --title "Radar $(date +%Y-%m)" --body-file novetats.md
+
+      - name: Desa l'estat
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add radar/radar_estat.json
+          git commit -m "radar: estat $(date +%F)" || echo "sense canvis"
+          git push
+          
