@@ -24,7 +24,7 @@ def ine(estat, avisos):
             tid, mod = str(t["Id"]), t.get("Ultima_Modificacion") or 0
             if tid not in vist:
                 noves.append(t)
-            elif mod > vist[tid]:
+            elif mod != vist[tid]:
                 actualitzades.append(t)
             vist[tid] = mod
         if estat.get("primera_vegada"):
@@ -33,7 +33,7 @@ def ine(estat, avisos):
             if llista:
                 avisos.append(f"### INE · {nom}: {len(llista)} {etiqueta}")
                 for t in llista[:15]:
-                    data = dt.datetime.fromtimestamp(t["Ultima_Modificacion"] / 1000).date()
+                    data = t.get("Ultima_Modificacion")
                     avisos.append(f"- {t['Id']} · {t['Nombre']} (fins {t.get('Anyo_Periodo_fin')}, mod. {data})")
 
 
